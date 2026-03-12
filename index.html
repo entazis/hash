@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hash Generator | entazis.dev</title>
+    <meta name="description" content="Generate MD5, SHA-1, SHA-256, SHA-512 hashes instantly. Hash text or files directly in your browser.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>#️⃣</text></svg>">
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --surface: #1a1a1a;
+            --surface-hover: #252525;
+            --border: #333;
+            --text: #e5e5e5;
+            --text-muted: #888;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --success: #22c55e;
+            --error: #ef4444;
+            --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.875rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            background: var(--surface-hover);
+            color: var(--text);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-section.hidden {
+            display: none;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .dropzone-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .dropzone-text {
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .dropzone-hint {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            opacity: 0.7;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--surface);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .file-info.hidden {
+            display: none;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .file-size {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .clear-file {
+            padding: 0.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: color 0.2s;
+        }
+
+        .clear-file:hover {
+            color: var(--error);
+        }
+
+        .algorithm-section {
+            margin-bottom: 2rem;
+        }
+
+        .algorithm-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .algorithms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .algo-btn {
+            padding: 0.625rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .algo-btn:hover {
+            background: var(--surface-hover);
+        }
+
+        .algo-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .results {
+            margin-top: 2rem;
+        }
+
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-algo {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--accent);
+        }
+
+        .copy-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .copy-btn.copied {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .result-hash {
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            word-break: break-all;
+            line-height: 1.8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-bar.hidden {
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 2rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .info-box strong {
+            color: var(--text);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .algorithms {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>#️⃣ Hash Generator</h1>
+            <p class="subtitle">Generate cryptographic hashes instantly in your browser</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="text">Text Input</button>
+            <button class="tab" data-tab="file">File Hash</button>
+        </div>
+
+        <div class="input-section" id="text-section">
+            <textarea id="text-input" placeholder="Enter text to hash..."></textarea>
+        </div>
+
+        <div class="input-section hidden" id="file-section">
+            <div class="dropzone" id="dropzone">
+                <div class="dropzone-icon">📁</div>
+                <p class="dropzone-text">Drop a file here or click to select</p>
+                <p class="dropzone-hint">Files are processed entirely in your browser</p>
+            </div>
+            <input type="file" class="file-input" id="file-input">
+            <div class="file-info hidden" id="file-info">
+                <span class="file-icon">📄</span>
+                <div class="file-details">
+                    <div class="file-name" id="file-name"></div>
+                    <div class="file-size" id="file-size"></div>
+                </div>
+                <button class="clear-file" id="clear-file" title="Remove file">✕</button>
+            </div>
+            <div class="progress-bar hidden" id="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="algorithm-section">
+            <label class="algorithm-label">Algorithm</label>
+            <div class="algorithms">
+                <button class="algo-btn" data-algo="MD5">MD5</button>
+                <button class="algo-btn active" data-algo="SHA-1">SHA-1</button>
+                <button class="algo-btn" data-algo="SHA-256">SHA-256</button>
+                <button class="algo-btn" data-algo="SHA-384">SHA-384</button>
+                <button class="algo-btn" data-algo="SHA-512">SHA-512</button>
+                <button class="algo-btn" data-algo="ALL">All</button>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="empty-state">
+                <div class="empty-icon">🔐</div>
+                <p>Enter text or select a file to generate hashes</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>🔒 Privacy First:</strong> All hashing is done locally in your browser. 
+            No data is ever sent to any server. Your text and files stay on your device.
+        </div>
+
+        <footer>
+            <p>Built with ❤️ by <a href="https://entazis.dev">entazis.dev</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // MD5 implementation (Web Crypto doesn't support MD5)
+        const md5 = (function() {
+            function md5cycle(x, k) {
+                var a = x[0], b = x[1], c = x[2], d = x[3];
+                a = ff(a, b, c, d, k[0], 7, -680876936);
+                d = ff(d, a, b, c, k[1], 12, -389564586);
+                c = ff(c, d, a, b, k[2], 17, 606105819);
+                b = ff(b, c, d, a, k[3], 22, -1044525330);
+                a = ff(a, b, c, d, k[4], 7, -176418897);
+                d = ff(d, a, b, c, k[5], 12, 1200080426);
+                c = ff(c, d, a, b, k[6], 17, -1473231341);
+                b = ff(b, c, d, a, k[7], 22, -45705983);
+                a = ff(a, b, c, d, k[8], 7, 1770035416);
+                d = ff(d, a, b, c, k[9], 12, -1958414417);
+                c = ff(c, d, a, b, k[10], 17, -42063);
+                b = ff(b, c, d, a, k[11], 22, -1990404162);
+                a = ff(a, b, c, d, k[12], 7, 1804603682);
+                d = ff(d, a, b, c, k[13], 12, -40341101);
+                c = ff(c, d, a, b, k[14], 17, -1502002290);
+                b = ff(b, c, d, a, k[15], 22, 1236535329);
+                a = gg(a, b, c, d, k[1], 5, -165796510);
+                d = gg(d, a, b, c, k[6], 9, -1069501632);
+                c = gg(c, d, a, b, k[11], 14, 643717713);
+                b = gg(b, c, d, a, k[0], 20, -373897302);
+                a = gg(a, b, c, d, k[5], 5, -701558691);
+                d = gg(d, a, b, c, k[10], 9, 38016083);
+                c = gg(c, d, a, b, k[15], 14, -660478335);
+                b = gg(b, c, d, a, k[4], 20, -405537848);
+                a = gg(a, b, c, d, k[9], 5, 568446438);
+                d = gg(d, a, b, c, k[14], 9, -1019803690);
+                c = gg(c, d, a, b, k[3], 14, -187363961);
+                b = gg(b, c, d, a, k[8], 20, 1163531501);
+                a = gg(a, b, c, d, k[13], 5, -1444681467);
+                d = gg(d, a, b, c, k[2], 9, -51403784);
+                c = gg(c, d, a, b, k[7], 14, 1735328473);
+                b = gg(b, c, d, a, k[12], 20, -1926607734);
+                a = hh(a, b, c, d, k[5], 4, -378558);
+                d = hh(d, a, b, c, k[8], 11, -2022574463);
+                c = hh(c, d, a, b, k[11], 16, 1839030562);
+                b = hh(b, c, d, a, k[14], 23, -35309556);
+                a = hh(a, b, c, d, k[1], 4, -1530992060);
+                d = hh(d, a, b, c, k[4], 11, 1272893353);
+                c = hh(c, d, a, b, k[7], 16, -155497632);
+                b = hh(b, c, d, a, k[10], 23, -1094730640);
+                a = hh(a, b, c, d, k[13], 4, 681279174);
+                d = hh(d, a, b, c, k[0], 11, -358537222);
+                c = hh(c, d, a, b, k[3], 16, -722521979);
+                b = hh(b, c, d, a, k[6], 23, 76029189);
+                a = hh(a, b, c, d, k[9], 4, -640364487);
+                d = hh(d, a, b, c, k[12], 11, -421815835);
+                c = hh(c, d, a, b, k[15], 16, 530742520);
+                b = hh(b, c, d, a, k[2], 23, -995338651);
+                a = ii(a, b, c, d, k[0], 6, -198630844);
+                d = ii(d, a, b, c, k[7], 10, 1126891415);
+                c = ii(c, d, a, b, k[14], 15, -1416354905);
+                b = ii(b, c, d, a, k[5], 21, -57434055);
+                a = ii(a, b, c, d, k[12], 6, 1700485571);
+                d = ii(d, a, b, c, k[3], 10, -1894986606);
+                c = ii(c, d, a, b, k[10], 15, -1051523);
+                b = ii(b, c, d, a, k[1], 21, -2054922799);
+                a = ii(a, b, c, d, k[8], 6, 1873313359);
+                d = ii(d, a, b, c, k[15], 10, -30611744);
+                c = ii(c, d, a, b, k[6], 15, -1560198380);
+                b = ii(b, c, d, a, k[13], 21, 1309151649);
+                a = ii(a, b, c, d, k[4], 6, -145523070);
+                d = ii(d, a, b, c, k[11], 10, -1120210379);
+                c = ii(c, d, a, b, k[2], 15, 718787259);
+                b = ii(b, c, d, a, k[9], 21, -343485551);
+                x[0] = add32(a, x[0]);
+                x[1] = add32(b, x[1]);
+                x[2] = add32(c, x[2]);
+                x[3] = add32(d, x[3]);
+            }
+            function cmn(q, a, b, x, s, t) {
+                a = add32(add32(a, q), add32(x, t));
+                return add32((a << s) | (a >>> (32 - s)), b);
+            }
+            function ff(a, b, c, d, x, s, t) { return cmn((b & c) | ((~b) & d), a, b, x, s, t); }
+            function gg(a, b, c, d, x, s, t) { return cmn((b & d) | (c & (~d)), a, b, x, s, t); }
+            function hh(a, b, c, d, x, s, t) { return cmn(b ^ c ^ d, a, b, x, s, t); }
+            function ii(a, b, c, d, x, s, t) { return cmn(c ^ (b | (~d)), a, b, x, s, t); }
+            function md5blk(s) {
+                var md5blks = [], i;
+                for (i = 0; i < 64; i += 4) {
+                    md5blks[i >> 2] = s.charCodeAt(i) + (s.charCodeAt(i + 1) << 8) + (s.charCodeAt(i + 2) << 16) + (s.charCodeAt(i + 3) << 24);
+                }
+                return md5blks;
+            }
+            var hex_chr = '0123456789abcdef'.split('');
+            function rhex(n) {
+                var s = '', j = 0;
+                for (; j < 4; j++)
+                    s += hex_chr[(n >> (j * 8 + 4)) & 0x0F] + hex_chr[(n >> (j * 8)) & 0x0F];
+                return s;
+            }
+            function hex(x) {
+                for (var i = 0; i < x.length; i++)
+                    x[i] = rhex(x[i]);
+                return x.join('');
+            }
+            function add32(a, b) {
+                return (a + b) & 0xFFFFFFFF;
+            }
+            function md5blk_array(uint8Array) {
+                var md5blks = [], i;
+                for (i = 0; i < 64; i += 4) {
+                    md5blks[i >> 2] = uint8Array[i] + (uint8Array[i + 1] << 8) + (uint8Array[i + 2] << 16) + (uint8Array[i + 3] << 24);
+                }
+                return md5blks;
+            }
+            return function(data) {
+                var n, state, tail, tmp, lo, hi, i, length;
+                if (typeof data === 'string') {
+                    data = new TextEncoder().encode(data);
+                }
+                length = data.length;
+                state = [1732584193, -271733879, -1732584194, 271733878];
+                for (i = 64; i <= length; i += 64) {
+                    md5cycle(state, md5blk_array(data.slice(i - 64, i)));
+                }
+                data = data.slice(i - 64);
+                tail = new Uint8Array(64);
+                tail.set(data);
+                tail[data.length] = 0x80;
+                if (data.length > 55) {
+                    md5cycle(state, md5blk_array(tail));
+                    tail = new Uint8Array(64);
+                }
+                tmp = length * 8;
+                tail[56] = tmp;
+                tail[57] = tmp >>> 8;
+                tail[58] = tmp >>> 16;
+                tail[59] = tmp >>> 24;
+                tail[60] = 0;
+                tail[61] = 0;
+                tail[62] = 0;
+                tail[63] = 0;
+                md5cycle(state, md5blk_array(tail));
+                return hex(state);
+            };
+        })();
+
+        // State
+        let currentTab = 'text';
+        let selectedAlgo = 'SHA-1';
+        let selectedFile = null;
+
+        // DOM elements
+        const textInput = document.getElementById('text-input');
+        const fileInput = document.getElementById('file-input');
+        const dropzone = document.getElementById('dropzone');
+        const fileInfo = document.getElementById('file-info');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        const clearFileBtn = document.getElementById('clear-file');
+        const progressBar = document.getElementById('progress-bar');
+        const progressFill = document.getElementById('progress-fill');
+        const results = document.getElementById('results');
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentTab = tab.dataset.tab;
+                
+                document.getElementById('text-section').classList.toggle('hidden', currentTab !== 'text');
+                document.getElementById('file-section').classList.toggle('hidden', currentTab !== 'file');
+                
+                updateHashes();
+            });
+        });
+
+        // Algorithm selection
+        document.querySelectorAll('.algo-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.algo-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedAlgo = btn.dataset.algo;
+                updateHashes();
+            });
+        });
+
+        // Text input
+        let debounceTimer;
+        textInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(updateHashes, 150);
+        });
+
+        // File handling
+        dropzone.addEventListener('click', () => fileInput.click());
+        
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                handleFile(fileInput.files[0]);
+            }
+        });
+
+        clearFileBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            fileInfo.classList.add('hidden');
+            dropzone.style.display = '';
+            showEmptyState();
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.remove('hidden');
+            dropzone.style.display = 'none';
+            updateHashes();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Hash generation
+        async function generateHash(data, algorithm) {
+            if (algorithm === 'MD5') {
+                return md5(data);
+            }
+            
+            const hashBuffer = await crypto.subtle.digest(algorithm, data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function updateHashes() {
+            let data;
+            
+            if (currentTab === 'text') {
+                const text = textInput.value;
+                if (!text) {
+                    showEmptyState();
+                    return;
+                }
+                data = new TextEncoder().encode(text);
+            } else {
+                if (!selectedFile) {
+                    showEmptyState();
+                    return;
+                }
+                progressBar.classList.remove('hidden');
+                progressFill.style.width = '0%';
+                
+                try {
+                    const arrayBuffer = await selectedFile.arrayBuffer();
+                    data = new Uint8Array(arrayBuffer);
+                    progressFill.style.width = '50%';
+                } catch (err) {
+                    results.innerHTML = `<div class="empty-state"><div class="empty-icon">❌</div><p>Error reading file</p></div>`;
+                    progressBar.classList.add('hidden');
+                    return;
+                }
+            }
+
+            const algos = selectedAlgo === 'ALL' 
+                ? ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']
+                : [selectedAlgo];
+
+            let html = '';
+            
+            for (const algo of algos) {
+                const hash = await generateHash(data, algo);
+                html += createResultCard(algo, hash);
+                
+                if (currentTab === 'file') {
+                    const progress = 50 + (algos.indexOf(algo) + 1) / algos.length * 50;
+                    progressFill.style.width = progress + '%';
+                }
+            }
+
+            results.innerHTML = html;
+            progressBar.classList.add('hidden');
+
+            // Add copy handlers
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const hash = btn.dataset.hash;
+                    await navigator.clipboard.writeText(hash);
+                    btn.classList.add('copied');
+                    btn.innerHTML = '✓ Copied';
+                    setTimeout(() => {
+                        btn.classList.remove('copied');
+                        btn.innerHTML = '📋 Copy';
+                    }, 2000);
+                });
+            });
+        }
+
+        function createResultCard(algo, hash) {
+            return `
+                <div class="result-card">
+                    <div class="result-header">
+                        <span class="result-algo">${algo}</span>
+                        <button class="copy-btn" data-hash="${hash}">📋 Copy</button>
+                    </div>
+                    <div class="result-hash">${hash}</div>
+                </div>
+            `;
+        }
+
+        function showEmptyState() {
+            results.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🔐</div>
+                    <p>Enter text or select a file to generate hashes</p>
+                </div>
+            `;
+        }
+
+        // Tracking
+        fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                metrics: [{
+                    name: 'web_page_visits',
+                    type: 'counter',
+                    value: 1,
+                    labels: { site: 'hash', page: location.pathname }
+                }]
+            })
+        }).catch(() => {});
+    </script>
+</body>
+</html>
